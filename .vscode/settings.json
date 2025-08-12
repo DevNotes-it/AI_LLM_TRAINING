@@ -1,0 +1,43 @@
+{
+  // Enable GitHub Copilot Chat experimental MCP auto-registration and use repo .github/mcp.js
+  "github.copilot.chat.mcpAutoLoad": true,
+  // Centralized repo-wide Copilot instructions file (preferred over inline array)
+  "github.copilot.chat.repositoryInstructions": ".github/copilot-instructions.md",
+
+  // TypeScript / JS preferences enforcing best practices
+  "typescript.tsserver.experimental.enableProjectDiagnostics": true,
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.preferences.includePackageJsonAutoImports": "on",
+  "typescript.preferences.preferTypeOnlyAutoImports": true,
+  "typescript.tsserver.maxTsServerMemory": 4096,
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.preferences.quoteStyle": "single",
+
+  // ESLint integration (if extension installed)
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+  "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+
+  // Consistent UI/Dev ergonomics
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.eol": "\n",
+  "search.useIgnoreFiles": true,
+  "explorer.compactFolders": false,
+
+  // Suggestions & inlay hints
+  "editor.inlayHints.enabled": "on",
+  "typescript.inlayHints.parameterNames.enabled": "all",
+  "typescript.inlayHints.parameterTypes.enabled": true,
+  "typescript.inlayHints.variableTypes.enabled": true,
+  "typescript.inlayHints.propertyDeclarationTypes.enabled": true,
+  "typescript.inlayHints.functionLikeReturnTypes.enabled": true,
+  "typescript.inlayHints.enumMemberValues.enabled": true,
+
+  // Testing guidance placeholder (works if using Vitest/Jest later)
+  "testing.automaticallyOpenPeekView": "never"
+}
