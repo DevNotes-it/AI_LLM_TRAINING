@@ -252,3 +252,17 @@ MCP_Basics/
 - [`markdown-it` npm package](https://www.npmjs.com/package/markdown-it)
 - [Figma API](https://www.figma.com/developers/api)
 - [`pg` npm package](https://www.npmjs.com/package/pg)
+
+## Improvements & Exercises
+
+The following enhancements are intentionally left out of the initial implementation so participants can extend the project:
+
+- Response caching (e.g., in-memory LRU with TTL) for Geocode and Cloud Cover endpoints to reduce upstream calls.
+- Contract / snapshot tests (using Vitest) in a app root `__tests__` directory to ensure external API response shapes remain stable. (Mock upstream when rate-limited.)
+- Output JSON Schema generation from Zod schemas for MCP discovery automation.
+- Add rate limiting (token bucket) per IP / per upstream host.
+- Sanitization layer for Markdown-to-HTML when handling untrusted user input (e.g., DOMPurify + JSDOM).
+- Simple in-memory metrics (counts, durations) exposed via a `/api/metrics` route.
+- Retry strategy configuration via environment variables.
+
+Feel free to implement these as incremental exercises.

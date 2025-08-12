@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    experimental: {
-        serverActions: true
-    }
+    // Clean config; serverActions are enabled by default in current Next.js.
 };
 
 export default nextConfig;
