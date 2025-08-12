@@ -10,7 +10,9 @@
             "lint": "next lint",
             "typecheck": "tsc --noEmit",
             "format": "prettier --write .",
-            "format:check": "prettier --check ."
+            "format:check": "prettier --check .",
+            "docker:start": "docker compose -f compose.yaml up -d",
+            "docker:stop": "docker compose -f compose.yaml down"
         },
     "dependencies": {
         "next": "^14.2.5",
