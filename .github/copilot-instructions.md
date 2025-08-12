@@ -19,6 +19,7 @@ These instructions guide GitHub Copilot Chat and related AI assistants when oper
 13. Use parameterized queries / safe APIs for any data access.
 14. Ask for clarification only if a blocking ambiguity exists; otherwise make a small, reversible assumption and state it.
 15. Keep dependency footprint minimal; prefer standard library and existing utilities first.
+16. Multi-app repo: This repository can contain multiple apps/packages (e.g., separate Next.js apps, MCP servers, or tooling directories). BEFORE creating or editing files, explicitly confirm (or infer and state) which app directory the change targets. Never assume the root app—locate the correct subfolder and keep changes scoped there. If ambiguous, request clarification succinctly.
 
 ## TypeScript & Code Quality
 
