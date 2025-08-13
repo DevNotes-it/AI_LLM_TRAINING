@@ -25,6 +25,32 @@ This tutorial guides you through building practical tools and a chat app using N
 - VS Code with GitHub Copilot or Cursor
 - Familiarity with TypeScript, REST APIs, and React
 
+> AI SDK Version Note (Why we pin to v4)
+>
+> We intentionally use `ai@4.x` (e.g. `ai@4.3.19`) instead of the latest v5. Reason: AI SDK v5 only enables tool calling for models/providers that implement specification version `v2`. The current Ollama provider (used here for a fully local LLM workflow) reports `specificationVersion = 'v1'`, so tool calling fails under v5 (error example: “Unsupported model version v1 for provider 'ollama.chat'”). Downgrading to v4 restores tool-calling because v4 still supports v1-spec models.
+>
+> If you switch to a hosted provider (OpenAI, Anthropic, etc.) whose models expose the required v2 capabilities, you can upgrade to v5 and remove this pin. For purely local development with Ollama today: stay on v4.
+>
+> Install / pin:
+>
+> ```bash
+> npm install ai@4 ollama-ai-provider
+> ```
+>
+> (Add `--save-exact` if you want a fully fixed version.)
+>
+> For Docker with a remapped port (host 11435 → container 11434) append `/api`:
+>
+> ```ts
+> import { createOllama } from 'ollama-ai-provider';
+> const ollamaBase = (process.env.OLLAMA_URL || 'http://localhost:11435').replace(/\/$/, '') + '/api';
+> const localOllama = createOllama({ baseURL: ollamaBase });
+> // use: model: localOllama(process.env.LLM_MODEL || 'llama3.2:3b')
+> ```
+>
+> Leave a short comment near the provider import so future upgrades revisit this decision.
+
+
 ## Part 1 — Build the tools (TypeScript)
 
 Each tool will be implemented as a TypeScript module and exposed via Next.js API routes. These endpoints are not public pages, only local surfaces for data fetching and service communication.
@@ -266,3 +292,8 @@ The following enhancements are intentionally left out of the initial implementat
 - Retry strategy configuration via environment variables.
 
 Feel free to implement these as incremental exercises.
+
+## Tips & Tricks
+
+### Ollama
+When you have Ollama running using compose, you can enter page: http://localhost:11435/api/tags and see all loaded models.
