@@ -1,0 +1,20 @@
+{
+    "mcpServers": {
+        // Context7 documentation server: enables rich, up‑to‑date library docs tool
+        "context7": {
+            "command": "npx",
+            "args": ["-y", "@context7/cli", "mcp", "serve"],
+            "env": {
+                // Set your API key (cannot reference process.env in JSON)
+                "CONTEXT7_API_KEY": ""
+            }
+            // Optional: restrict which orgs/projects to preload forfaster startup
+            // "config": { "preload": ["vercel/next.js", "supabase/supabase"] }
+        },
+        // Mermaid server provides diagram validation / generation tools
+        "mermaid": {
+            "command": "npx",
+            "args": ["-y", "@mermaid-js/mcp-server"]
+        }
+    }
+}
