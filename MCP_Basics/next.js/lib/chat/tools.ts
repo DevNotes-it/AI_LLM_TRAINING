@@ -1,43 +1,30 @@
-import { z } from 'zod';
+import { tool } from 'ai';
+
 import { cloudCover } from '../tools/cloudCover';
 import { geocode } from '../tools/geocode';
 import { mdToHtml } from '../tools/mdToHtml';
-import { CloudCoverInputSchema, GeocodeInputSchema, MarkdownToHtmlInputSchema, ToolName } from '../tools/types';
 
-// Documentation reference: https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling
+import {
+  CloudCoverInputSchema,
+  GeocodeInputSchema,
+  MarkdownToHtmlInputSchema
+} from '../tools/types';
 
-export interface ToolDef<TName extends ToolName = ToolName> {
-  name: TName;
-  description: string;
-  schema: z.ZodTypeAny;
-  run: (input: any) => Promise<unknown>;
-}
-
-export const toolRegistry: Record<ToolName, ToolDef> = {
-  geocode: {
-    name: 'geocode',
+export const tools = {
+  geocode: tool({
     description: 'Get latitude and longitude for a city and country.',
-    schema: GeocodeInputSchema,
-    run: geocode as any,
-  },
-  cloudCover: {
-    name: 'cloudCover',
-    description: 'Get cloud cover percentage for coordinates.',
-    schema: CloudCoverInputSchema,
-    run: cloudCover as any,
-  },
-  mdToHtml: {
-    name: 'mdToHtml',
+    parameters: GeocodeInputSchema,
+    execute: geocode
+  }),
+  cloudCover: tool({
+    description:
+      'Get cloud cover percentage for coordinates. If you don`t have coordinates, just location name, you need first to use different tool to get those coordinates',
+    parameters: CloudCoverInputSchema,
+    execute: cloudCover
+  }),
+  mdToHtml: tool({
     description: 'Convert Markdown text to HTML.',
-    schema: MarkdownToHtmlInputSchema,
-    run: mdToHtml as any,
-  },
+    parameters: MarkdownToHtmlInputSchema,
+    execute: mdToHtml
+  })
 };
-
-export type DetectedToolCall = { tool: ToolName; input: Record<string, unknown> };
-
-export function listToolPrompts(): string {
-  return Object.values(toolRegistry)
-    .map(t => `- ${t.name}: ${t.description} Input JSON schema keys: ${Object.keys((t.schema as any).shape || {}).join(', ')}`)
-    .join('\n');
-}

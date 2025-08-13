@@ -1,17 +1,10 @@
-# Local LLM stack for MCP_Basics Part 2 (chat + tool routing)
-# Usage:
-#   docker compose up -d
-# This will start an Ollama server and (on first run) pull the selected model.
-# Default model: llama3.2:3b-instruct – lightweight, decent instruction following for tool routing.
-# You can change MODEL (env) to another small instruct model (see suggestions below).
-
 services:
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
     restart: unless-stopped
     ports:
-      - "11434:11434"        # Ollama HTTP API
+      - "11435:11434" # We use different port to omit conflicts with local Ollama
     environment:
       - OLLAMA_KEEP_ALIVE=24h # Keep models loaded for faster successive calls
     volumes:
@@ -29,20 +22,20 @@ services:
     depends_on:
       ollama:
         condition: service_healthy
-    environment:
-      - LLM_MODEL=${LLM_MODEL:-llama3.2:3b-instruct}
+    env_file:
+      - .env.local
     entrypoint: ["/bin/sh", "-c"]
     # Wait for API, then pull model if not already present (robust quoting).
     command: >
       set -e;
-      MODEL="${LLM_MODEL:-llama3.2:3b-instruct}";
+      MODEL="${LLM_MODEL:-llama3.2:3b}";
       echo "Ensuring model ${MODEL} is available...";
-      until curl -s http://ollama:11434/api/tags > /dev/null; do sleep 2; done;
-      if curl -s http://ollama:11434/api/tags | grep -q "\"name\":\"${MODEL}\""; then
+      until curl -s http://ollama:11435/api/tags > /dev/null; do sleep 2; done;
+      if curl -s http://ollama:11435/api/tags | grep -q "\"name\":\"${MODEL}\""; then
         echo "Model ${MODEL} already present.";
       else
         echo "Pulling ${MODEL}...";
-        curl -sf -X POST http://ollama:11434/api/pull \
+        curl -sf -X POST http://ollama:11435/api/pull \
           -H 'Content-Type: application/json' \
           -d "{\"name\":\"${MODEL}\"}" || exit 1;
       fi;
@@ -51,14 +44,3 @@ services:
 
 volumes:
   ollama-data:
-
-# Suggested small models (set LLM_MODEL env var before starting):
-#   llama3.2:3b-instruct -> 3B, CURRENT DEFAULT here; lightweight, good for intent classification
-#   phi3:mini            -> 3.8B, strong instruction following for size
-#   mistral:7b-instruct  -> 7B, better quality, more RAM (≈6–8GB for Q4 quant)
-#   qwen2.5:1.5b-instruct -> 1.5B, very small, may hallucinate more
-#   tinyllama:1.1b-chat  -> Ultra small, only for quick experiments / low accuracy
-# Example (override model):
-#   LLM_MODEL=mistral:7b-instruct docker compose up -d
-# After startup test:
-#   curl -X POST http://localhost:11434/api/generate -d '{"model":"'"${LLM_MODEL:-llama3.2:3b-instruct}"'","prompt":"You route tools."}'

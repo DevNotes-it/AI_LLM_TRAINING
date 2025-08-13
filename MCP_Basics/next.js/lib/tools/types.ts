@@ -17,45 +17,47 @@ export const GeocodeInputSchema = z.object({
     .string()
     .min(1, 'city is required')
     .transform(collapse)
-    .refine(v => CITY_COUNTRY_REGEX.test(v), 'city has invalid characters'),
+    .refine((v) => CITY_COUNTRY_REGEX.test(v), 'city has invalid characters'),
   country: z
     .string()
     .min(1, 'country is required')
     .transform(collapse)
-    .refine(v => CITY_COUNTRY_REGEX.test(v), 'country has invalid characters'),
+    .refine((v) => CITY_COUNTRY_REGEX.test(v), 'country has invalid characters')
 });
 
 export const GeocodeOutputSchema = z.object({
   latitude: z.number().finite(),
   longitude: z.number().finite(),
   resolvedName: z.string(),
-  source: z.literal('nominatim'),
+  source: z.literal('nominatim')
 });
 
+const DatetimeSchema = z
+  .union([z.string().datetime({ offset: true }), z.literal('now')])
+  .optional()
+  .transform((v) => (v === 'now' ? undefined : v));
+
 export const CloudCoverInputSchema = z.object({
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  datetime: z
-    .string()
-    .datetime({ offset: true })
-    .optional(), // Keep strict ISO w/ offset; could relax later.
+  latitude: z.coerce.number().min(-90).max(90),
+  longitude: z.coerce.number().min(-180).max(180),
+  datetime: DatetimeSchema
 });
 
 export const CloudCoverOutputSchema = z.object({
   cloudCoverPct: z.number().min(0).max(100),
   at: z.string().datetime({ offset: true }),
-  source: z.literal('open-meteo'),
+  source: z.literal('open-meteo')
 });
 
 export const MarkdownToHtmlInputSchema = z.object({
   markdown: z
     .string()
     .min(1, 'markdown is required')
-    .max(MAX_MD_CHARS, `markdown too large (>${MAX_MD_CHARS} chars)`),
+    .max(MAX_MD_CHARS, `markdown too large (>${MAX_MD_CHARS} chars)`)
 });
 
 export const MarkdownToHtmlOutputSchema = z.object({
-  html: z.string().min(0),
+  html: z.string().min(0)
 });
 
 // TypeScript types
